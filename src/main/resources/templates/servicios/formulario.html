@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Barbería - Servicio')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2 th:text="${servicio.id != null} ? 'Editar Servicio' : 'Nuevo Servicio'"></h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form th:action="@{/servicios/guardar}" th:object="${servicio}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" th:field="*{nombre}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('nombre')}" class="text-danger small" th:errors="*{nombre}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea th:field="*{descripcion}" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Precio (€)</label>
+                    <input type="number" step="0.01" th:field="*{precio}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('precio')}" class="text-danger small" th:errors="*{precio}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Duración</label>
+                    <input type="text" th:field="*{duracion}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('duracion')}" class="text-danger small" th:errors="*{duracion}"></div>
+                </div>
+                <button type="submit" class="btn btn-dark">Guardar</button>
+                <a href="/servicios" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

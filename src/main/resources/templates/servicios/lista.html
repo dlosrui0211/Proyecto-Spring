@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Barbería - Servicios')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Servicios</h2>
+        <a href="/servicios/nuevo" class="btn btn-dark">Nuevo Servicio</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Duración</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="servicio : ${servicios}">
+                <td th:text="${servicio.id}"></td>
+                <td th:text="${servicio.nombre}"></td>
+                <td th:text="${servicio.descripcion}"></td>
+                <td th:text="'€' + ${servicio.precio}"></td>
+                <td th:text="${servicio.duracion}"></td>
+                <td>
+                    <a th:href="@{/servicios/editar/{id}(id=${servicio.id})}" class="btn btn-sm btn-outline-dark">Editar</a>
+                    <a th:href="@{/servicios/eliminar/{id}(id=${servicio.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('¿Eliminar este servicio?')">Eliminar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(servicios)}">
+                <td colspan="6" class="text-center">No hay servicios registrados</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

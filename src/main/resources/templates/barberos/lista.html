@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Barbería - Barberos')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Barberos</h2>
+        <a href="/barberos/nuevo" class="btn btn-dark">Nuevo Barbero</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Especialidad</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="barbero : ${barberos}">
+                <td th:text="${barbero.id}"></td>
+                <td th:text="${barbero.nombre}"></td>
+                <td th:text="${barbero.apellido}"></td>
+                <td th:text="${barbero.telefono}"></td>
+                <td th:text="${barbero.email}"></td>
+                <td th:text="${barbero.especialidad}"></td>
+                <td th:text="${barbero.activo} ? 'Sí' : 'No'"></td>
+                <td>
+                    <a th:href="@{/barberos/editar/{id}(id=${barbero.id})}" class="btn btn-sm btn-outline-dark">Editar</a>
+                    <a th:href="@{/barberos/eliminar/{id}(id=${barbero.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('¿Eliminar este barbero?')">Eliminar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(barberos)}">
+                <td colspan="8" class="text-center">No hay barberos registrados</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

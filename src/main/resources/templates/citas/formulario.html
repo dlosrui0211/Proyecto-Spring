@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Barbería - Cita')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2 th:text="${cita.id != null} ? 'Editar Cita' : 'Nueva Cita'"></h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" th:field="*{fecha}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('fecha')}" class="text-danger small" th:errors="*{fecha}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Hora</label>
+                    <input type="time" th:field="*{hora}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('hora')}" class="text-danger small" th:errors="*{hora}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cliente</label>
+                    <select th:field="*{cliente.id}" class="form-select" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre + ' ' + c.apellido}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Barbero</label>
+                    <select th:field="*{barbero.id}" class="form-select" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option th:each="b : ${barberos}" th:value="${b.id}" th:text="${b.nombre + ' ' + b.apellido}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Servicio</label>
+                    <select th:field="*{servicio.id}" class="form-select" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.nombre + ' - €' + s.precio}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select th:field="*{estado}" class="form-select">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Observaciones</label>
+                    <textarea th:field="*{observaciones}" class="form-control" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-dark">Guardar</button>
+                <a href="/citas" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
