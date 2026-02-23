@@ -1,95 +1,76 @@
 package com.Proyecto.Spring.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.Proyecto.Spring.model.Cita;
 import com.Proyecto.Spring.model.EstadoCita;
-import com.Proyecto.Spring.service.BarberoService;
 import com.Proyecto.Spring.service.CitaService;
-import com.Proyecto.Spring.service.ClienteService;
-import com.Proyecto.Spring.service.ServicioService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@Controller
-@RequestMapping("/citas")
+@RestController
+@RequestMapping("/api/citas")
 @RequiredArgsConstructor
 public class CitaController {
 
     private final CitaService citaService;
-    private final BarberoService barberoService;
-    private final ClienteService clienteService;
-    private final ServicioService servicioService;
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("citas", citaService.listarTodas());
-        return "citas/lista";
+    public List<Cita> listar() {
+        return citaService.listarTodas();
     }
 
-    @GetMapping("/nueva")
-    public String mostrarFormulario(Model model) {
-        model.addAttribute("cita", new Cita());
-        model.addAttribute("barberos", barberoService.listarActivos());
-        model.addAttribute("clientes", clienteService.listarTodos());
-        model.addAttribute("servicios", servicioService.listarTodos());
-        model.addAttribute("estados", EstadoCita.values());
-        return "citas/formulario";
+    @GetMapping("/{id}")
+    public Cita obtener(@PathVariable Long id) {
+        return citaService.buscarPorId(id);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/editar/{id}")
-    public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
-        model.addAttribute("cita", citaService.buscarPorId(id));
-        model.addAttribute("barberos", barberoService.listarActivos());
-        model.addAttribute("clientes", clienteService.listarTodos());
-        model.addAttribute("servicios", servicioService.listarTodos());
-        model.addAttribute("estados", EstadoCita.values());
-        return "citas/formulario";
+    @GetMapping("/fecha")
+    public List<Cita> buscarPorFecha(@RequestParam LocalDate fecha) {
+        return citaService.buscarPorFecha(fecha);
     }
 
-    @PostMapping("/guardar")
-    public String guardar(@Valid @ModelAttribute("cita") Cita cita,
-                          BindingResult result,
-                          Model model,
-                          RedirectAttributes redirectAttributes) {
-        if (result.hasErrors()) {
-            model.addAttribute("barberos", barberoService.listarActivos());
-            model.addAttribute("clientes", clienteService.listarTodos());
-            model.addAttribute("servicios", servicioService.listarTodos());
-            model.addAttribute("estados", EstadoCita.values());
-            return "citas/formulario";
-        }
-        citaService.guardar(cita);
-        redirectAttributes.addFlashAttribute("success", "Cita guardada correctamente");
-        return "redirect:/citas";
+    @GetMapping("/estado/{estado}")
+    public List<Cita> buscarPorEstado(@PathVariable EstadoCita estado) {
+        return citaService.buscarPorEstado(estado);
+    }
+
+    @PostMapping
+    public Cita crear(@Valid @RequestBody Cita cita) {
+        return citaService.guardar(cita);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/estado/{id}/{estado}")
-    public String cambiarEstado(@PathVariable Long id,
-                                @PathVariable EstadoCita estado,
-                                RedirectAttributes redirectAttributes) {
-        citaService.cambiarEstado(id, estado);
-        redirectAttributes.addFlashAttribute("success", "Estado de la cita actualizado");
-        return "redirect:/citas";
+    @PutMapping("/{id}")
+    public Cita actualizar(@PathVariable Long id, @Valid @RequestBody Cita cita) {
+        cita.setId(id);
+        return citaService.guardar(cita);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    @PutMapping("/{id}/estado")
+    public Cita cambiarEstado(@PathVariable Long id, @RequestParam EstadoCita estado) {
+        return citaService.cambiarEstado(id, estado);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         citaService.eliminar(id);
-        redirectAttributes.addFlashAttribute("success", "Cita eliminada correctamente");
-        return "redirect:/citas";
+        return ResponseEntity.noContent().build();
     }
 }

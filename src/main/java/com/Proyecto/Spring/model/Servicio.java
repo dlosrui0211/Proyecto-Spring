@@ -3,6 +3,8 @@ package com.Proyecto.Spring.model;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -40,6 +42,7 @@ public class Servicio {
     @NotBlank(message = "La duración es obligatoria")
     private String duracion;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL)
     private List<Cita> citas;
 }

@@ -1,14 +1,17 @@
 package com.Proyecto.Spring.controller;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.Proyecto.Spring.model.Cliente;
 import com.Proyecto.Spring.service.ClienteService;
@@ -16,47 +19,38 @@ import com.Proyecto.Spring.service.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@Controller
-@RequestMapping("/clientes")
+@RestController
+@RequestMapping("/api/clientes")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class ClienteController {
 
     private final ClienteService clienteService;
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("clientes", clienteService.listarTodos());
-        return "clientes/lista";
+    public List<Cliente> listar() {
+        return clienteService.listarTodos();
     }
 
-    @GetMapping("/nuevo")
-    public String mostrarFormulario(Model model) {
-        model.addAttribute("cliente", new Cliente());
-        return "clientes/formulario";
+    @GetMapping("/{id}")
+    public Cliente obtener(@PathVariable Long id) {
+        return clienteService.buscarPorId(id);
     }
 
-    @GetMapping("/editar/{id}")
-    public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
-        model.addAttribute("cliente", clienteService.buscarPorId(id));
-        return "clientes/formulario";
+    @PostMapping
+    public Cliente crear(@Valid @RequestBody Cliente cliente) {
+        return clienteService.guardar(cliente);
     }
 
-    @PostMapping("/guardar")
-    public String guardar(@Valid @ModelAttribute("cliente") Cliente cliente,
-                          BindingResult result,
-                          RedirectAttributes redirectAttributes) {
-        if (result.hasErrors()) {
-            return "clientes/formulario";
-        }
-        clienteService.guardar(cliente);
-        redirectAttributes.addFlashAttribute("success", "Cliente guardado correctamente");
-        return "redirect:/clientes";
+    @PutMapping("/{id}")
+    public Cliente actualizar(@PathVariable Long id, @Valid @RequestBody Cliente cliente) {
+        cliente.setId(id);
+        return clienteService.guardar(cliente);
     }
 
-    @GetMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         clienteService.eliminar(id);
-        redirectAttributes.addFlashAttribute("success", "Cliente eliminado correctamente");
-        return "redirect:/clientes";
+        return ResponseEntity.noContent().build();
     }
 }

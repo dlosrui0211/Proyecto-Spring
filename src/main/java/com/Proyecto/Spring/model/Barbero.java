@@ -2,6 +2,8 @@ package com.Proyecto.Spring.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -44,6 +46,7 @@ public class Barbero {
     @Column(columnDefinition = "boolean default true")
     private Boolean activo = true;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "barbero", cascade = CascadeType.ALL)
     private List<Cita> citas;
 }
