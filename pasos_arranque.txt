@@ -1,0 +1,46 @@
+PASOS PARA ARRANCAR EL SERVIDOR
+
+1. Abre una terminal en la carpeta del proyecto:
+
+   cd /home/daniel/Escritorio/springboot
+
+2. Arranca la base de datos MySQL y phpMyAdmin con Docker:
+
+   docker compose up -d
+
+3. Arranca la aplicacion Spring Boot:
+
+   ./mvnw spring-boot:run
+
+4. Abre la aplicacion en el navegador:
+
+   http://localhost:8080
+
+5. Inicia sesion con el usuario administrador:
+
+   Usuario: admin
+   Contrasena: admin123
+
+6. Si quieres entrar a phpMyAdmin:
+
+   http://localhost:8081
+
+   Servidor: db
+   Usuario: root
+   Contrasena: root
+
+PARAR EL SERVIDOR
+
+1. Para parar Spring Boot, pulsa Ctrl+C en la terminal donde esta corriendo.
+
+2. Para parar MySQL y phpMyAdmin:
+
+   docker compose down
+
+REINICIAR LA BASE DE DATOS DESDE CERO
+
+Si quieres borrar los datos guardados y crear la base de datos de nuevo:
+
+   docker compose down -v
+   docker compose up -d
+   ./mvnw spring-boot:run
